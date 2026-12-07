@@ -1,14 +1,20 @@
 spring:
   application:
     name: benchpress
+  config:
+    import: optional:file:.env[.properties],optional:file:../../.env[.properties]
   datasource:
-    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:benchpress}
-    username: ${DB_USERNAME:benchpress}
-    password: ${DB_PASSWORD:}
+    # 기본 DB 없이 접속하고, 엔티티마다 스키마(catalog)를 지정한다
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/
+    username: ${DB_USERNAME:${MYSQL_USER:benchpress}}
+    password: ${DB_PASSWORD:${MYSQL_PASSWORD:}}
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+  flyway:
+    # 첫 번째 스키마(ops)에 이력 테이블을 둔다
+    schemas: ops,member,product,coupon
   data:
     redis:
       host: ${REDIS_HOST:localhost}

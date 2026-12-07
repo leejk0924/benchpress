@@ -4,6 +4,9 @@
 # 부하테스트 결과 (로컬 보관)
 results/
 
+# 시드 CSV (생성기로 재현 가능)
+infra/seed/data/
+
 # Claude Code 설정
 .claude/
 

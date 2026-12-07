@@ -21,7 +21,7 @@ blog/          Astro 정적 연구 블로그 → GitHub Pages (https://leejk0924
 
 - **언어 간 계약 공유**: 모든 언어 구현이 같은 API 계약(OpenAPI)과 같은 DB 스키마를 따른다. Spring을 먼저 구현하고, Node/Rust는 고른 시나리오만 따라 구현한다.
 - **variant 유지**: 개선 전 구현을 지우지 않고 variant로 남긴다. URL 경로로 구분한다 (`/api/{variant}/...`).
-- **스키마**: 도메인 단위로 나눈다 (`coupon`, `search`, `feed` …). variant별 인덱스를 어떻게 둘지(여러 인덱스를 함께 두고 힌트로 고를지, up/down DDL로 바꿀지)는 기능을 구현할 때 정한다.
+- **스키마**: 도메인 단위로 나눈다 (`member`, `product`, `coupon`, 실행 기록용 `ops` / 이후 `feed` …). 스키마 간 FK는 두지 않는다. variant별 인덱스를 어떻게 둘지(여러 인덱스를 함께 두고 힌트로 고를지, up/down DDL로 바꿀지)는 기능을 구현할 때 정한다.
   - 주의: 인덱스를 함께 두면 쓰기 성능이 떨어져 쓰기 위주 실험의 수치가 오염될 수 있다.
 - **더미 데이터**: 시드를 고정한 CSV를 생성하고 `LOAD DATA INFILE`로 적재한다 (`infra/seed/`). 보관/삭제는 남은 디스크 용량을 보고 그때그때 판단한다.
 - **실행**: 부하테스트는 Mac에서 k6로 직접 실행한다. 전역 락을 걸어 한 번에 하나만 실행한다.
@@ -63,7 +63,8 @@ Prometheus + Grafana로 시작한다 (Micrometer / prom-client / Rust metrics, m
 ```
 GET  /api/products?page=&size=
 GET  /api/products/{id}
-POST /api/{variant}/coupon-events/{eventId}/issue    body: { userId }
+POST /api/{variant}/coupon-events/{eventId}/issue    body: { memberId }
+GET  /api/coupon-events/{eventId}/stats              (정합성 검사용)
 ```
 
 규칙: 회원 1명당 이벤트 1회만 발급하고, 재고를 넘겨 발급하지 않는다.

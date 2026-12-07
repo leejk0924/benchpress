@@ -7,7 +7,6 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-benchpress}
       MYSQL_USER: ${MYSQL_USER:-benchpress}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
       MYSQL_EXPORTER_PASSWORD: ${MYSQL_EXPORTER_PASSWORD:?}
@@ -16,6 +15,9 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d:ro
+      # 시드 CSV (LOAD DATA INFILE 은 secure_file_priv 경로만 읽을 수 있다)
+      # (읽기 전용 마운트 불가: 엔트리포인트가 이 경로의 소유자를 바꾼다)
+      - ./seed/data:/var/lib/mysql-files/seed
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 5s
@@ -31,7 +33,6 @@ services:
     build: ../apps/spring
     environment:
       DB_HOST: mysql
-      DB_NAME: ${MYSQL_DATABASE:-benchpress}
       DB_USERNAME: ${MYSQL_USER:-benchpress}
       DB_PASSWORD: ${MYSQL_PASSWORD:?}
       REDIS_HOST: redis
