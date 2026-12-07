@@ -14,13 +14,19 @@ ENV="${ENV:-local}"
 BASE_URL="${BASE_URL:-http://localhost:8080}"
 export BASE_URL
 # meta.json 을 문자열 그대로 만들므로 JSON 을 깨뜨릴 수 있는 문자는 받지 않는다
-SAFE_VALUE='^[A-Za-z0-9._:/-]+$'
-for name in SCENARIO VARIANT ENV BASE_URL; do
-  if [[ ! "${!name}" =~ $SAFE_VALUE ]]; then
-    echo "$name 에는 영문·숫자와 . _ : / - 만 쓸 수 있습니다: ${!name}" >&2
+# SCENARIO·VARIANT·ENV 는 파일 경로에도 쓰이므로 / 와 .. 를 받지 않는다
+SAFE_NAME='^[A-Za-z0-9._-]+$'
+for name in SCENARIO VARIANT ENV; do
+  if [[ ! "${!name}" =~ $SAFE_NAME || "${!name}" == *..* ]]; then
+    echo "$name 에는 영문·숫자와 . _ - 만 쓸 수 있고 .. 는 쓸 수 없습니다: ${!name}" >&2
     exit 1
   fi
 done
+SAFE_URL='^[A-Za-z0-9._:/-]+$'
+if [[ ! "$BASE_URL" =~ $SAFE_URL ]]; then
+  echo "BASE_URL 에는 영문·숫자와 . _ : / - 만 쓸 수 있습니다: $BASE_URL" >&2
+  exit 1
+fi
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOCK_DIR="$ROOT/results/.lock"
 

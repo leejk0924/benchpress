@@ -14,6 +14,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.benchpress.TestcontainersConfiguration;
 import com.benchpress.ops.LoadRunRepository;
 import com.benchpress.ops.RunReportTest;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -121,14 +122,17 @@ class AdminSecurityTest {
                             .contentType(MediaType.APPLICATION_JSON).content(RUN))
                     .andReturn().getResponse().getStatus();
         };
+        List<Integer> statuses = new ArrayList<>();
         try (ExecutorService pool = Executors.newFixedThreadPool(requests)) {
             List<Future<Integer>> results = Stream.generate(() -> pool.submit(send))
                     .limit(requests).toList();
             start.countDown();
             for (Future<Integer> result : results) {
-                assertThat(result.get()).isIn(200, 201);
+                statuses.add(result.get());
             }
         }
+        assertThat(statuses).filteredOn(status -> status == 201).hasSize(1);
+        assertThat(statuses).filteredOn(status -> status == 200).hasSize(requests - 1);
         assertThat(repository.count()).isEqualTo(1);
     }
 
