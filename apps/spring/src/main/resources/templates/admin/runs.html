@@ -7,6 +7,7 @@
 <body>
 <p><a th:href="@{/admin}">관리자 콘솔</a></p>
 <h1>실행 기록</h1>
+<p>최근 100건까지 보여줍니다.</p>
 <p th:if="${runs.isEmpty()}">아직 기록이 없습니다. <code>make load</code>가 끝나면 여기에 쌓입니다.</p>
 <form th:unless="${runs.isEmpty()}" th:action="@{/admin/runs/compare}" method="get">
     <p>A와 B를 하나씩 고른 뒤 <button type="submit">비교</button></p>

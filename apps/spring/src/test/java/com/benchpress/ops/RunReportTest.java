@@ -70,6 +70,21 @@ public class RunReportTest {
     }
 
     @Test
+    void 컬럼_길이를_넘는_메타는_거부() {
+        String longRunId = META.replace("20261207-120000-coupon-issue-v1-naive", "r".repeat(201));
+        String longCommit = META.replace("abc1234", "c".repeat(65));
+
+        assertThat(parse(META.replace("20261207-120000-coupon-issue-v1-naive", "r".repeat(200)), SUMMARY, 0).runId())
+                .hasSize(200);
+        assertThatThrownBy(() -> parse(longRunId, SUMMARY, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("runId");
+        assertThatThrownBy(() -> parse(longCommit, SUMMARY, 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("commit");
+    }
+
+    @Test
     void 시작_시각_형식이_틀리면_거부() {
         String badTime = META.replace("2026-12-07T03:00:00Z", "어제");
 

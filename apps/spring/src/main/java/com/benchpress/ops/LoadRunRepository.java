@@ -8,5 +8,5 @@ public interface LoadRunRepository extends JpaRepository<LoadRun, Long> {
 
     Optional<LoadRun> findByRunId(String runId);
 
-    List<LoadRun> findAllByOrderByIdDesc();
+    List<LoadRunSummary> findTop100ByOrderByIdDesc();
 }

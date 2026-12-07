@@ -4,6 +4,7 @@ import com.benchpress.ops.LoadRun;
 import com.benchpress.ops.LoadRunRepository;
 import com.benchpress.ops.RunReport;
 import java.util.Map;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -27,10 +28,18 @@ public class LoadRunApiController {
     @PostMapping(path = "/admin/api/runs", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Long>> record(@RequestBody JsonNode body) {
         RunReport report = RunReport.parse(body);
-        return repository.findByRunId(report.runId())
-                .map(existing -> ResponseEntity.ok(Map.of("id", existing.getId())))
-                .orElseGet(() -> ResponseEntity.status(HttpStatus.CREATED)
-                        .body(Map.of("id", repository.save(new LoadRun(report)).getId())));
+        var existing = repository.findByRunId(report.runId());
+        if (existing.isPresent()) {
+            return ResponseEntity.ok(Map.of("id", existing.get().getId()));
+        }
+        try {
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("id", repository.save(new LoadRun(report)).getId()));
+        } catch (DataIntegrityViolationException e) {
+            // 같은 runId 가 동시에 들어와 다른 요청이 먼저 저장한 경우: 그 기록을 돌려준다
+            LoadRun saved = repository.findByRunId(report.runId()).orElseThrow(() -> e);
+            return ResponseEntity.ok(Map.of("id", saved.getId()));
+        }
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

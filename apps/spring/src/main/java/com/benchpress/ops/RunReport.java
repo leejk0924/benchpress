@@ -35,11 +35,11 @@ public record RunReport(String runId, String scenario, String variant, String en
                 : metrics.path("http_req_duration");
         JsonNode violations = metrics.path("integrity_violations").path("count");
         return new RunReport(
-                requiredText(meta, "runId"),
-                requiredText(meta, "scenario"),
-                requiredText(meta, "variant"),
-                requiredText(meta, "env"),
-                meta.path("commit").isString() ? meta.path("commit").stringValue() : null,
+                maxLength(requiredText(meta, "runId"), "runId", 200),
+                maxLength(requiredText(meta, "scenario"), "scenario", 100),
+                maxLength(requiredText(meta, "variant"), "variant", 100),
+                maxLength(requiredText(meta, "env"), "env", 50),
+                meta.path("commit").isString() ? maxLength(meta.path("commit").stringValue(), "commit", 64) : null,
                 parseUtc(requiredText(meta, "startedAt")),
                 k6ExitCode.intValue(),
                 number(metrics.path("http_reqs").path("rate")),
@@ -55,6 +55,14 @@ public record RunReport(String runId, String scenario, String variant, String en
             throw new IllegalArgumentException("meta." + field + " 값이 필요합니다");
         }
         return value.stringValue();
+    }
+
+    // 최대 길이는 V4__ops_load_run.sql 의 컬럼 길이와 같아야 한다
+    private static String maxLength(String value, String field, int max) {
+        if (value.length() > max) {
+            throw new IllegalArgumentException("meta." + field + " 은 " + max + "자 이하여야 합니다");
+        }
+        return value;
     }
 
     private static Double number(JsonNode value) {

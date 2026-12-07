@@ -19,7 +19,6 @@ public class AdminController {
     private final LoadRunRepository loadRunRepository;
     private final List<String> variants;
 
-    // variant 목록은 등록된 CouponIssuer 빈에서 얻는다 (variant 가 늘면 자동 반영)
     public AdminController(LoadRunRepository loadRunRepository, List<CouponIssuer> issuers) {
         this.loadRunRepository = loadRunRepository;
         this.variants = issuers.stream().map(CouponIssuer::variant).sorted().toList();
@@ -32,7 +31,7 @@ public class AdminController {
 
     @GetMapping("/runs")
     public String runs(Model model) {
-        model.addAttribute("runs", loadRunRepository.findAllByOrderByIdDesc());
+        model.addAttribute("runs", loadRunRepository.findTop100ByOrderByIdDesc());
         return "admin/runs";
     }
 

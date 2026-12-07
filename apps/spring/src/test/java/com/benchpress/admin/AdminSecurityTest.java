@@ -14,6 +14,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.benchpress.TestcontainersConfiguration;
 import com.benchpress.ops.LoadRunRepository;
 import com.benchpress.ops.RunReportTest;
+import java.util.List;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,11 +103,33 @@ class AdminSecurityTest {
         Long id = repository.findAll().getFirst().getId();
         mvc.perform(get("/admin/runs").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("위반 37건")));
+                .andExpect(content().string(containsString("위반 37건")))
+                .andExpect(content().string(containsString("최근 100건")));
         mvc.perform(get("/admin/runs/compare").param("a", id.toString()).param("b", id.toString())
                         .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("20261207-120000-coupon-issue-v1-naive")));
+    }
+
+    @Test
+    void 같은_기록을_동시에_보내도_하나만_저장되고_모두_성공한다() throws Exception {
+        int requests = 8;
+        CountDownLatch start = new CountDownLatch(1);
+        Callable<Integer> send = () -> {
+            start.await();
+            return mvc.perform(post("/admin/api/runs").with(httpBasic("admin", "test"))
+                            .contentType(MediaType.APPLICATION_JSON).content(RUN))
+                    .andReturn().getResponse().getStatus();
+        };
+        try (ExecutorService pool = Executors.newFixedThreadPool(requests)) {
+            List<Future<Integer>> results = Stream.generate(() -> pool.submit(send))
+                    .limit(requests).toList();
+            start.countDown();
+            for (Future<Integer> result : results) {
+                assertThat(result.get()).isIn(200, 201);
+            }
+        }
+        assertThat(repository.count()).isEqualTo(1);
     }
 
     @Test

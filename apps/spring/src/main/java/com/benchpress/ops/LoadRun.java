@@ -52,10 +52,7 @@ public class LoadRun {
     }
 
     public String getIntegrityResult() {
-        if (integrityViolations == null) {
-            return "검사 없음";
-        }
-        return integrityViolations == 0 ? "통과" : "위반 " + integrityViolations + "건";
+        return LoadRunSummary.integrityResult(integrityViolations);
     }
 
     public Long getId() { return id; }
