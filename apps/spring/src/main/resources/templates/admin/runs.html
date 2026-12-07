@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>실행 기록 - benchpress 관리자</title>
+</head>
+<body>
+<p><a th:href="@{/admin}">관리자 콘솔</a></p>
+<h1>실행 기록</h1>
+<p th:if="${runs.isEmpty()}">아직 기록이 없습니다. <code>make load</code>가 끝나면 여기에 쌓입니다.</p>
+<form th:unless="${runs.isEmpty()}" th:action="@{/admin/runs/compare}" method="get">
+    <p>A와 B를 하나씩 고른 뒤 <button type="submit">비교</button></p>
+    <table border="1">
+        <thead>
+        <tr>
+            <th>A</th>
+            <th>B</th>
+            <th>시작 (UTC)</th>
+            <th>시나리오</th>
+            <th>variant</th>
+            <th>환경</th>
+            <th>커밋</th>
+            <th>처리량 (req/s, 전체)</th>
+            <th>p95 (ms)</th>
+            <th>정합성</th>
+            <th>k6 종료 코드</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="run : ${runs}">
+            <td><input type="radio" name="a" th:value="${run.id}" required></td>
+            <td><input type="radio" name="b" th:value="${run.id}" required></td>
+            <td th:text="${#temporals.format(run.startedAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+            <td th:text="${run.scenario}"></td>
+            <td th:text="${run.variant}"></td>
+            <td th:text="${run.env}"></td>
+            <td th:text="${run.commitHash}"></td>
+            <td th:text="${run.throughput} != null ? ${#numbers.formatDecimal(run.throughput, 1, 1)} : '-'"></td>
+            <td th:text="${run.p95Ms} != null ? ${#numbers.formatDecimal(run.p95Ms, 1, 1)} : '-'"></td>
+            <td th:text="${run.integrityResult}"></td>
+            <td th:text="${run.k6ExitCode}"></td>
+        </tr>
+        </tbody>
+    </table>
+</form>
+</body>
+</html>
