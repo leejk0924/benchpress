@@ -1,0 +1,21 @@
+# 대상 스택이 Pi에서 실행될 때. benchpress-pi.local 을 실제 Pi 호스트명으로 바꿔 쓴다.
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: app
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["benchpress-pi.local:8080"]
+  - job_name: mysql
+    static_configs:
+      - targets: ["benchpress-pi.local:9104"]
+  - job_name: redis
+    static_configs:
+      - targets: ["benchpress-pi.local:9121"]
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["benchpress-pi.local:8081"]
+  - job_name: node
+    static_configs:
+      - targets: ["benchpress-pi.local:9100"]

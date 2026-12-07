@@ -1,0 +1,81 @@
+# 테스트 대상 스택 (공통). 환경별 리소스 제한은 compose.local.yml / compose.pi.yml 에서 덮어쓴다.
+# 실행: make up ENV=local|pi
+name: benchpress
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-benchpress}
+      MYSQL_USER: ${MYSQL_USER:-benchpress}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_EXPORTER_PASSWORD: ${MYSQL_EXPORTER_PASSWORD:?}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  redis:
+    image: redis:7.4
+    ports:
+      - "6379:6379"
+
+  app:
+    build: ../apps/spring
+    environment:
+      DB_HOST: mysql
+      DB_NAME: ${MYSQL_DATABASE:-benchpress}
+      DB_USERNAME: ${MYSQL_USER:-benchpress}
+      DB_PASSWORD: ${MYSQL_PASSWORD:?}
+      REDIS_HOST: redis
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  # --- exporter: 측정 대상 장비에서 함께 실행 ---
+  mysqld-exporter:
+    image: prom/mysqld-exporter:latest
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=exporter
+    environment:
+      MYSQLD_EXPORTER_PASSWORD: ${MYSQL_EXPORTER_PASSWORD:?}
+    ports:
+      - "9104:9104"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  redis-exporter:
+    image: oliver006/redis_exporter:latest
+    environment:
+      REDIS_ADDR: redis:6379
+    ports:
+      - "9121:9121"
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.52.1
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "8081:8080"
+
+volumes:
+  mysql-data:

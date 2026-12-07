@@ -1,0 +1,11 @@
+# Mac 단독 실행용 리소스 제한 (Docker Desktop 할당 16GB / 8 CPU 기준)
+services:
+  mysql:
+    cpus: 2
+    mem_limit: 4g
+  redis:
+    cpus: 1
+    mem_limit: 512m
+  app:
+    cpus: 2
+    mem_limit: 2g

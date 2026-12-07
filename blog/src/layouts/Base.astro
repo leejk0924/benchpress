@@ -1,0 +1,23 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <title>{title} | benchpress</title>
+  </head>
+  <body>
+    <header>
+      <a href={`${base}/`}>benchpress 연구노트</a>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

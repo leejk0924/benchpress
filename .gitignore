@@ -1,0 +1,14 @@
+# 비밀값
+.env
+
+# 부하테스트 결과 (로컬 보관)
+results/
+
+# Claude Code 설정
+.claude/
+
+# OS / IDE
+.DS_Store
+.idea/
+*.iml
+.vscode/

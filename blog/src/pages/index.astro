@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+
+// 성장 타임라인: 최신 글이 위로
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const base = import.meta.env.BASE_URL;
+---
+<Base title="타임라인">
+  <h1>benchpress</h1>
+  <p>부하테스트와 모니터링으로 병목을 찾고 개선해 나가는 기록</p>
+  <ul>
+    {posts.map((post) => (
+      <li>
+        <time datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0, 10)}</time>
+        [{post.data.type}] <a href={`${base}/posts/${post.id}/`}>{post.data.title}</a>
+        {post.data.tags.length > 0 && <small> {post.data.tags.map((t) => `#${t}`).join(' ')}</small>}
+      </li>
+    ))}
+  </ul>
+</Base>

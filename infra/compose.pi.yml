@@ -1,0 +1,22 @@
+# Raspberry Pi 5 (4코어 / 8GB) 실행용 리소스 제한
+services:
+  mysql:
+    cpus: 2
+    mem_limit: 3g
+  redis:
+    cpus: 0.5
+    mem_limit: 512m
+  app:
+    cpus: 2
+    mem_limit: 1536m
+
+  # 호스트(Pi) 자체의 CPU·메모리·디스크 메트릭
+  node-exporter:
+    image: prom/node-exporter:latest
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    ports:
+      - "9100:9100"
