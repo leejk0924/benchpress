@@ -1,6 +1,7 @@
 package com.benchpress.coupon;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.benchpress.TestcontainersConfiguration;
 import java.util.ArrayList;
@@ -55,6 +56,11 @@ class PessimisticCouponIssuerTest {
         assertThat(outcomes).filteredOn(o -> o == Outcome.ISSUED).hasSize(1);
         assertThat(outcomes).filteredOn(o -> o == Outcome.ALREADY_ISSUED).hasSize(REQUESTS - 1);
         assertThat(controller.stats(1L)).isEqualTo(new CouponController.CouponStats(1L, STOCK, 1, 1, 0));
+    }
+
+    @Test
+    void 없는_이벤트에_요청하면_EventNotFound() {
+        assertThatThrownBy(() -> issuer.issue(999L, 1L)).isInstanceOf(CouponException.EventNotFound.class);
     }
 
     enum Outcome { ISSUED, SOLD_OUT, ALREADY_ISSUED }
