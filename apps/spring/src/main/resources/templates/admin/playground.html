@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>기능 체험 - benchpress 관리자</title>
+</head>
+<body>
+<p><a th:href="@{/admin}">관리자 콘솔</a></p>
+<h1>기능 체험</h1>
+<p>부하테스트가 호출하는 공개 API(<code>/api/...</code>)를 그대로 호출하고 응답을 보여 준다.</p>
+
+<h2>상품 조회</h2>
+<form id="product-form">
+    <label>상품 id <input name="id" type="number" min="1" value="1" required></label>
+    <button type="submit">조회</button>
+</form>
+<pre id="product-result"></pre>
+
+<h2>쿠폰 발급</h2>
+<form id="issue-form">
+    <label>variant
+        <select name="variant">
+            <option th:each="variant : ${variants}" th:value="${variant}" th:text="${variant}"></option>
+        </select>
+    </label>
+    <label>이벤트 id <input name="eventId" type="number" min="1" value="1" required></label>
+    <label>회원 id <input name="memberId" type="number" min="1" value="1" required></label>
+    <button type="submit">발급</button>
+</form>
+<pre id="issue-result"></pre>
+
+<h2>이벤트 통계</h2>
+<form id="stats-form">
+    <label>이벤트 id <input name="eventId" type="number" min="1" value="1" required></label>
+    <button type="submit">조회</button>
+</form>
+<pre id="stats-result"></pre>
+
+<script>
+    function bind(formId, resultId, request) {
+        document.getElementById(formId).addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const values = Object.fromEntries(new FormData(e.target));
+            const res = await request(values);
+            const body = await res.text();
+            document.getElementById(resultId).textContent = res.status + ' ' + res.statusText + '\n' + body;
+        });
+    }
+
+    bind('product-form', 'product-result', (v) => fetch('/api/products/' + encodeURIComponent(v.id)));
+    bind('issue-form', 'issue-result', (v) => fetch(
+        '/api/' + encodeURIComponent(v.variant) + '/coupon-events/' + encodeURIComponent(v.eventId) + '/issue', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({memberId: Number(v.memberId)}),
+        }));
+    bind('stats-form', 'stats-result', (v) => fetch('/api/coupon-events/' + encodeURIComponent(v.eventId) + '/stats'));
+</script>
+</body>
+</html>

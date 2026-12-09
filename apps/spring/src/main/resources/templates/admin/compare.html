@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>실행 비교 - benchpress 관리자</title>
+    <style>
+        .differs { background: #fff3c4; }
+    </style>
+</head>
+<body>
+<p><a th:href="@{/admin/runs}">실행 기록</a></p>
+<h1>실행 비교</h1>
+<p>노란 줄은 두 실행의 조건이 다른 항목이다. 같은 조건에서 측정했는지 먼저 확인한다.</p>
+<table border="1">
+    <thead>
+    <tr>
+        <th></th>
+        <th>A</th>
+        <th>B</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr>
+        <th>run id</th>
+        <td th:text="${a.runId}"></td>
+        <td th:text="${b.runId}"></td>
+    </tr>
+    <tr>
+        <th>시작 (UTC)</th>
+        <td th:text="${#temporals.format(a.startedAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+        <td th:text="${#temporals.format(b.startedAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+    </tr>
+    <tr th:classappend="${a.scenario != b.scenario} ? 'differs'">
+        <th>시나리오</th>
+        <td th:text="${a.scenario}"></td>
+        <td th:text="${b.scenario}"></td>
+    </tr>
+    <tr>
+        <th>variant</th>
+        <td th:text="${a.variant}"></td>
+        <td th:text="${b.variant}"></td>
+    </tr>
+    <tr th:classappend="${a.env != b.env} ? 'differs'">
+        <th>환경</th>
+        <td th:text="${a.env}"></td>
+        <td th:text="${b.env}"></td>
+    </tr>
+    <tr>
+        <th>커밋</th>
+        <td th:text="${a.commitHash}"></td>
+        <td th:text="${b.commitHash}"></td>
+    </tr>
+    <tr>
+        <th>처리량 (req/s, 전체)</th>
+        <td th:text="${a.throughput} != null ? ${#numbers.formatDecimal(a.throughput, 1, 1)} : '-'"></td>
+        <td th:text="${b.throughput} != null ? ${#numbers.formatDecimal(b.throughput, 1, 1)} : '-'"></td>
+    </tr>
+    <tr>
+        <th>p95 (ms)</th>
+        <td th:text="${a.p95Ms} != null ? ${#numbers.formatDecimal(a.p95Ms, 1, 1)} : '-'"></td>
+        <td th:text="${b.p95Ms} != null ? ${#numbers.formatDecimal(b.p95Ms, 1, 1)} : '-'"></td>
+    </tr>
+    <tr>
+        <th>정합성</th>
+        <td th:text="${a.integrityResult}"></td>
+        <td th:text="${b.integrityResult}"></td>
+    </tr>
+    <tr>
+        <th>k6 종료 코드</th>
+        <td th:text="${a.k6ExitCode}"></td>
+        <td th:text="${b.k6ExitCode}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
